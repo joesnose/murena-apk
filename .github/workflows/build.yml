@@ -13,8 +13,8 @@ jobs:
         with:
           gradle-version: '8.9'
       - run: gradle assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk Murena-Companion-v1.3.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk Murena-Companion-v1.4.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Murena-Companion-v1.3
-          path: Murena-Companion-v1.3.apk
+          name: Murena-Companion-v1.4
+          path: Murena-Companion-v1.4.apk
