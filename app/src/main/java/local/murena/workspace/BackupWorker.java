@@ -15,8 +15,8 @@ public class BackupWorker extends Worker {
  void status(String s){p.edit().putString("status",s).apply();}
  int request(HttpUrl url,String method,RequestBody body,boolean createOnly)throws IOException{Request.Builder b=new Request.Builder().url(url).header("Authorization",auth).method(method,body);if(createOnly)b.header("If-None-Match","*");try(Response r=http.newCall(b.build()).execute()){return r.code();}}
  HttpUrl child(HttpUrl parent,String name){return parent.newBuilder().addPathSegment(name).build();}
- void folder(HttpUrl u)throws IOException{int n=request(u,"MKCOL",null,false);if(n!=201&&n!=405)throw new IOException("Folder HTTP "+n);}
- public Result doWork(){try{String user=p.getString("user",""),uid=p.getString("uid","");if(user.isEmpty())return Result.failure();if(uid.isEmpty())uid=user;auth=Credentials.basic(user,Vault.read(c));root=HttpUrl.get("https://murena.io/remote.php/dav/files/").newBuilder().addPathSegment(uid).addPathSegment("Murena Companion Backup").build();folder(root);int count=0;
+ void folder(HttpUrl u)throws IOException{int n=request(u,"MKCOL",null,false);if(n!=201&&n!=405)throw new IOException("Folder "+u.pathSegments().get(u.pathSegments().size()-1)+" HTTP "+n+(n==409?" (check WebDAV user ID)":""));}
+ public Result doWork(){try{String user=p.getString("user",""),uid=p.getString("uid","");if(user.isEmpty())return Result.failure();auth=Credentials.basic(user,Vault.read(c));if(uid.isEmpty()){root=HttpUrl.get("https://murena.io/remote.php/webdav/").newBuilder().addPathSegment("Murena Companion Backup").build();}else{root=HttpUrl.get("https://murena.io/remote.php/dav/files/").newBuilder().addPathSegment(uid).addPathSegment("Murena Companion Backup").build();}folder(root);int count=0;
  if(p.getBoolean("photos",true))count+=media(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,"Photos");
  if(p.getBoolean("videos",true))count+=media(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,"Videos");
  if(p.getBoolean("contacts",false))count+=contacts();
